@@ -1,0 +1,46 @@
+# .herb.yml – Configuration herb-tools pour le projet de test
+# Documentation : https://herb-tools.dev/configuration
+
+# ── Linter ──────────────────────────────────────────────────────────────────
+linter:
+  # Fichiers à analyser (glob)
+  include:
+    - "app/views/**/*.html.erb"
+
+  rules:
+    # ERB Safety
+    erb-no-unsafe-raw:            error    # Interdit raw() et .html_safe
+    erb-no-unsafe-script-interpolation: error  # .to_json obligatoire dans <script>
+    erb-no-unsafe-js-attribute:   error    # .to_json / j() dans on* attributes
+
+    # ERB Best Practices
+    erb-no-instance-variables-in-partials: warning  # Utiliser des locals dans les partials
+    erb-no-interpolated-class-names:       warning  # Pas d'interpolation dans class=""
+    erb-no-conditional-html-element:       warning  # Éviter le conditional HTML wrapping
+    erb-no-duplicate-branch-elements:      warning  # Hisser les éléments identiques hors du if/else
+
+    # HTML
+    html-require-closing-tags:    warning  # Fermeture explicite des balises
+    html-anchor-require-href:     warning  # Pas de href="#" sur <a>
+    html-details-has-summary:     error    # <details> doit contenir <summary>
+    html-no-abstract-roles:       error    # Pas de rôles ARIA abstraits
+
+    # Action View
+    actionview-no-silent-helper:  warning  # Utiliser <%= %> pour les helpers qui produisent du HTML
+
+    # Turbo
+    turbo-permanent-require-id:   error    # data-turbo-permanent doit avoir un id
+
+# ── Parser ───────────────────────────────────────────────────────────────────
+parser:
+  # Strict mode : avertit pour les balises sans fermeture explicite (li, p, td…)
+  strict: true
+  # Reconnaît les helpers Action View (tag.*, content_tag, link_to…)
+  action_view_helpers: true
+
+# ── Engine (Herb::Engine) ────────────────────────────────────────────────────
+engine:
+  validators:
+    security:      true
+    nesting:       true
+    accessibility: true

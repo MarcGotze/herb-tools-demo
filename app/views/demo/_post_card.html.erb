@@ -1,0 +1,26 @@
+<%# Partial _post_card.html.erb
+    Règles herb testées ici :
+    - erb-no-instance-variables-in-partials : utilise `post` (local) et non @post (instance var)
+    - html-require-closing-tags : toutes les balises sont fermées explicitement
+    - erb-no-interpolated-class-names : pas d'interpolation dans les classes CSS
+%>
+<article class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+  <header class="flex items-center justify-between mb-2">
+    <%= tag.h3 class: "font-semibold text-gray-900" do %>
+      <%= post[:title] %>
+    <% end %>
+
+    <% if post[:published] %>
+      <span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Publié</span>
+    <% else %>
+      <span class="text-xs px-2 py-1 bg-gray-100 text-gray-500 rounded-full">Brouillon</span>
+    <% end %>
+  </header>
+
+  <footer class="flex items-center gap-4 text-sm text-gray-500">
+    <span>Par <%= post[:author] %></span>
+    <%= tag.span class: "px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-xs" do %>
+      #<%= post[:tag] %>
+    <% end %>
+  </footer>
+</article>
