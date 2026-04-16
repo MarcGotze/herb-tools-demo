@@ -1,0 +1,101 @@
+<%# demo/helpers.html.erb
+    Démontre les Action View helpers reconnus par herb-tools v0.9 :
+    - tag.* helpers avec hover provider (doc + HTML équivalent)
+    - content_tag
+    - link_to
+    - Code actions : convertir entre helper et HTML brut (Cmd+. dans VS Code)
+%>
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <nav class="flex gap-4 mb-8">
+    <%= link_to "← Accueil", root_path, class: "text-indigo-600 hover:underline" %>
+  </nav>
+
+  <%# ── titre de la page via tag helper ────────────────────────────────── %>
+  <%# Survole tag.h1 → herb affiche la signature + le HTML équivalent %>
+  <%= tag.h1 class: "text-3xl font-bold text-gray-800 mb-8" do %>
+    <%= @page_title %>
+  <% end %>
+
+  <%# ── tag.div avec data-controller Stimulus ──────────────────────────── %>
+  <%# Herb extrait data-controller du hash Ruby et l'analyse comme attribut HTML %>
+  <%= tag.div class: "mb-6 p-4 bg-gray-50 rounded-lg",
+              data: { controller: "greeting", action: "click->greeting#toggle" } do %>
+    <%= tag.h2 class: "font-semibold text-gray-700 mb-2" do %>tag.div avec Stimulus<% end %>
+    <p class="text-sm text-gray-600">
+      <code>data-controller</code> et <code>data-action</code> sont extraits
+      du hash Ruby par herb-tools pour une analyse HTML complète.
+    </p>
+    <button type="button" data-greeting-target="button" class="mt-3 px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
+      Clic Stimulus
+    </button>
+  <% end %>
+
+  <%# ── content_tag (ancienne syntaxe, reconnue par herb v0.9) ─────────── %>
+  <%= content_tag :section, class: "mb-6 p-4 bg-green-50 rounded-lg" do %>
+    <%= tag.h2 class: "font-semibold text-gray-700 mb-2" do %>content_tag<% end %>
+    <p class="text-sm text-gray-600">
+      Herb v0.9 reconnaît aussi <code>content_tag</code> et l'analyse comme
+      un élément HTML natif.
+    </p>
+  <% end %>
+
+  <%# ── link_to (règle html-anchor-require-href) ───────────────────────── %>
+  <section class="mb-6 p-4 bg-purple-50 rounded-lg">
+    <%= tag.h2 class: "font-semibold text-gray-700 mb-2" do %>link_to<% end %>
+
+    <%# Lien valide %>
+    <%= link_to "Documentation Herb", "https://herb-tools.dev/overview",
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "text-purple-600 underline" %>
+
+    <br />
+
+    <%# Lien avec href="#" – déclenche le warning html-anchor-require-href %>
+    <%= link_to "Haut de page", "#", class: "text-sm text-gray-400" %>
+  </section>
+
+  <%# ── Classes interpolées (règle erb-no-interpolated-class-names) ──── %>
+  <%# Herb avertit quand on interpole des classes car cela bloque le purge Tailwind %>
+  <section class="mb-6 p-4 bg-red-50 rounded-lg">
+    <%= tag.h2 class: "font-semibold text-gray-700 mb-2" do %>Classes interpolées<% end %>
+    <%# ⚠️ Pattern déconseillé — déclenche erb-no-interpolated-class-names %>
+    <p class="<%= @classes %>">
+      Texte avec classe interpolée (déconseillé par herb-tools).
+    </p>
+    <%# ✅ Pattern recommandé — classe statique %>
+    <p class="font-bold text-indigo-600">
+      Même rendu, mais avec classe statique (recommandé).
+    </p>
+  </section>
+
+  <%# ── Details / Summary (règle html-details-has-summary) ────────────── %>
+  <section class="mb-6 p-4 bg-orange-50 rounded-lg">
+    <%= tag.h2 class: "font-semibold text-gray-700 mb-2" do %>Details / Summary<% end %>
+
+    <%# ✅ Conforme à html-details-has-summary %>
+    <details class="cursor-pointer">
+      <summary class="font-medium text-orange-700">Voir les détails</summary>
+      <p class="mt-2 text-sm text-gray-600">
+        Herb vérifie que tout élément <code>&lt;details&gt;</code> contient un
+        <code>&lt;summary&gt;</code>.
+      </p>
+    </details>
+  </section>
+
+  <%# ── Turbo permanent (règle turbo-permanent-require-id) ─────────────── %>
+  <section class="mb-6 p-4 bg-teal-50 rounded-lg">
+    <%= tag.h2 class: "font-semibold text-gray-700 mb-2" do %>Turbo Permanent<% end %>
+
+    <%# ✅ data-turbo-permanent avec id requis %>
+    <div id="sidebar-menu" data-turbo-permanent class="text-sm text-teal-700">
+      Menu persistant entre les navigations Turbo.
+    </div>
+
+    <%# ⚠️ Sans id – déclenche turbo-permanent-require-id %>
+    <div data-turbo-permanent class="text-sm text-red-600 mt-2">
+      ⚠️ Pas d'id ici – herb-tools signale le problème.
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,51 @@
+<%# demo/partials.html.erb
+    Démontre :
+    - Rendu de collections avec render
+    - Utilisation de locals (pas de variables d'instance dans les partials)
+    - Balises li avec fermeture explicite (strict mode + html-require-closing-tags)
+%>
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <%= tag.h1 class: "text-3xl font-bold text-gray-800 mb-6" do %>
+    Partials & Collections
+  <% end %>
+
+  <nav class="flex gap-4 mb-8">
+    <%= link_to "← Accueil", root_path, class: "text-indigo-600 hover:underline" %>
+  </nav>
+
+  <%# ── Liste avec li explicitement fermés ─────────────────────────────── %>
+  <%# Sans </li>, herb strict mode émet un warning OMITTED_CLOSING_TAG_ERROR %>
+  <%= tag.section class: "mb-8" do %>
+    <%= tag.h2 class: "text-lg font-semibold mb-3" do %>Fruits<% end %>
+    <ul class="list-disc list-inside space-y-1">
+      <% @items.each do |item| %>
+        <li class="text-gray-700"><%= item %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%# ── Duplicate branch elements (règle erb-no-duplicate-branch-elements) ── %>
+  <%# Herb détecte que les deux branches wrappent le même <div> et propose de le hisser %>
+  <section class="mb-8 p-4 bg-blue-50 rounded-lg">
+    <h2 class="text-lg font-semibold mb-3">Duplicate branch elements</h2>
+    <div class="text-blue-800">
+      <% if @items.length > 2 %>
+
+        <strong>Beaucoup</strong> de fruits : <%= @items.length %>
+
+      <% else %>
+
+        <strong>Peu</strong> de fruits : <%= @items.length %>
+
+      <% end %>
+    </div>
+  </section>
+
+  <%# ── Partial avec locals explicites ─────────────────────────────────── %>
+  <section>
+    <h2 class="text-lg font-semibold mb-3">Rendu via partial</h2>
+    <% @items.each_with_index do |item, i| %>
+      <%= render "item_row", item: item, index: i %>
+    <% end %>
+  </section>
+</div>
